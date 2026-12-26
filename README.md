@@ -1,1 +1,1 @@
-![Home page](Screenshot 2026-12-26 193901.png)
+![Home page](Screenshot%202026-12-26%20193901.png)
