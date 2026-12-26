@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our Restaurant</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    #sort { padding: 10px 14px; border: 1px solid #e0cfb4; border-radius: 10px; background: #fffaf1; }
+  </style>
+</head>
+<body>
+  <nav>
+    <b>🍴 Our Restaurant</b>
+    <button id="nav-home" class="active" onclick="show('home')">🏠 Menu</button>
+    <button id="nav-cart" onclick="show('cart')">🛒 Cart (<span id="count">0</span>)</button>
+    <button id="nav-orders" onclick="show('orders')">🕘 Orders</button>
+    <button id="auth" onclick="authClick()">Sign In</button>
+  </nav>
+  <main>
+    <section id="home">
+      <input id="search" placeholder="🔍 Search food..." oninput="showMenu()">
+      <select id="sort" onchange="showMenu()">
+        <option value="">Sort: Default</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="name">Name: A to Z</option>
+      </select>
+      <div id="chips"></div>
+      <div id="menu" class="grid"></div>
+    </section>
+    <section id="cart" hidden>
+      <h2>My Cart</h2>
+      <div id="lines"></div>
+      <h3>Total: <span id="total">0</span> Tk</h3>
+      <input id="table" type="number" min="1" placeholder="Table number">
+      <button onclick="placeOrder()">Place Order</button>
+    </section>
+    <section id="orders" hidden>
+      <h2>My Orders</h2>
+      <div id="list"></div>
+    </section>
+    <section id="signin" hidden>
+      <form id="login">
+        <h3>Sign In</h3>
+        <input name="username" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Sign In</button>
+      </form>
+      <form id="signup">
+        <h3>Sign Up</h3>
+        <input name="name" placeholder="Name" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" minlength="6" placeholder="Password (6+)" required>
+        <button>Create Account</button>
+      </form>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const cart = new Map();
+    let items = [], user = null, category = 'All';
+
+    const el = (tag, text, cls) => {
+      const e = document.createElement(tag);
+      e.textContent = text ?? '';
+      if (cls) e.className = cls;
+      return e;
+    };
+    const btn = (text, action, cls) => {
+      const b = el('button', text, cls);
+      b.onclick = action;
+      return b;
+    };
+    const json = (url, method, data) => fetch(url, {
+      method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    });
+    const sorters = {
+      low:  (a, b) => a.price - b.price,
+      high: (a, b) => b.price - a.price,
+      name: (a, b) => a.name.localeCompare(b.name)
+    };
+
+    function show(page) {
+      if (page === 'orders' && !user) page = 'signin';
+      ['home', 'cart', 'orders', 'signin'].forEach(p => $(p).hidden = p !== page);
+      ['home', 'cart', 'orders'].forEach(p =>
+        $('nav-' + p).classList.toggle('active', p === page));
+      if (page === 'orders') loadOrders();
+    }
+
+    function showMenu() {
+      const names = ['All', ...new Set(items.map(i => i.category))];
+      $('chips').replaceChildren(...names.map(n =>
+        btn(n, () => { category = n; showMenu(); },
+          n === category ? 'chip active' : 'chip')));
+
+      const text = $('search').value.toLowerCase();
+      const shown = items.filter(i =>
+        (category === 'All' || i.category === category) &&
+        i.name.toLowerCase().includes(text));
+      const sorter = sorters[$('sort').value];
+      if (sorter) shown.sort(sorter);
+
+      $('menu').replaceChildren(...shown.map(i => {
+        const card = el('div', '', 'card');
+        const photo = el('div', '', 'photo');
+        const img = el('img');
+        img.alt = i.name;
+        img.onerror = () => photo.textContent = '🍽️';
+        img.src = '/images/' + i.name.toLowerCase().replace(/\s+/g, '-') + '.jpeg';
+        photo.append(img);
+        const foot = el('div', '', 'foot');
+        foot.append(el('span', i.price + ' Tk'), btn('+ Add', () => change(i, 1)));
+        card.append(photo, el('h4', i.name), el('p', i.category), foot);
+        return card;
+      }));
+    }
+
+    function change(item, n) {
+      const qty = (cart.get(item.id)?.qty || 0) + n;
+      if (qty > 0) cart.set(item.id, { item, qty });
+      else cart.delete(item.id);
+      let total = 0, count = 0;
+      $('lines').replaceChildren(...[...cart.values()].map(({ item, qty }) => {
+        total += item.price * qty;
+        count += qty;
+        const row = el('div', '', 'row');
+        row.append(el('span', item.name + ' x ' + qty + ' = ' + item.price * qty + ' Tk'),
+          btn('−', () => change(item, -1)), btn('+', () => change(item, 1)));
+        return row;
+      }));
+      $('total').textContent = total;
+      $('count').textContent = count;
+    }
+
+    async function placeOrder() {
+      if (!user) return show('signin');
+      const tableNumber = Number($('table').value);
+      if (!cart.size || tableNumber < 1) return alert('Add food and enter table number');
+      const data = {};
+      cart.forEach((v, id) => data[id] = v.qty);
+      const res = await json('/api/orders', 'POST', { tableNumber, cart: data });
+      if (!res.ok) return alert('Order failed');
+      cart.clear();
+      change({}, 0);
+      show('orders');
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/orders');
+      if (!res.ok) return;
+      $('list').replaceChildren(...(await res.json()).map(o => {
+        const row = el('div', '', 'row');
+        const names = o.items.map(i => i.name + ' x ' + i.quantity).join(', ');
+        row.append(el('span', '#' + o.id + ' | Table ' + (o.tableNumber ?? '-') + ' | ' +
+          names + ' | ' + o.total + ' Tk'));
+        row.append(o.received ? el('b', 'Received') : btn('Received', async () => {
+          await fetch('/api/orders/' + o.id + '/received', { method: 'PUT' });
+          loadOrders();
+        }));
+        return row;
+      }));
+    }
+
+    async function checkUser() {
+      const res = await fetch('/api/me');
+      user = res.ok ? await res.json() : null;
+      $('auth').textContent = user ? 'Sign Out (' + user.name + ')' : 'Sign In';
+    }
+
+    async function authClick() {
+      if (!user) return show('signin');
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
+    }
+
+    $('login').onsubmit = async e => {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST', body: new URLSearchParams(new FormData(e.target))
+      });
+      if (!res.ok) return alert('Wrong email or password');
+      await checkUser();
+      show(cart.size ? 'cart' : 'home');
+    };
+
+    $('signup').onsubmit = async e => {
+      e.preventDefault();
+      const res = await json('/api/register', 'POST', Object.fromEntries(new FormData(e.target)));
+      alert(res.ok ? 'Account created. Now sign in.' : 'Sign up failed (email may be used)');
+      if (res.ok) e.target.reset();
+    };
+
+    fetch('/api/menu').then(r => r.json()).then(d => { items = d; showMenu(); });
+    checkUser();
+  </script>
+</body>
+</html>
