@@ -5,13 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Restaurant</title>
   <link rel="stylesheet" href="/style.css">
-  <style>
-    #sort { padding: 10px 14px; border: 1px solid #e0cfb4; border-radius: 10px; background: #fffaf1; }
-  </style>
+  <style>#sort { padding: 10px; border-radius: 10px; }</style>
 </head>
 <body>
   <nav>
-    <b>🍴ShobKHABO</b>
+    <b>🍴 Our Restaurant</b>
     <button id="nav-home" class="active" onclick="show('home')">🏠 Menu</button>
     <button id="nav-cart" onclick="show('cart')">🛒 Cart (<span id="count">0</span>)</button>
     <button id="nav-orders" onclick="show('orders')">🕘 Orders</button>
@@ -89,6 +87,19 @@
       if (page === 'orders') loadOrders();
     }
 
+    function picture(item) {
+      const box = el('div', '', 'photo');
+      const img = el('img');
+      img.alt = item.name;
+      img.onerror = () => {
+        if (img.src.endsWith('.png')) img.src = img.src.slice(0, -4) + '.jpg';
+        else box.textContent = '🍽️';
+      };
+      img.src = '/images/' + item.image;
+      box.append(img);
+      return box;
+    }
+
     function showMenu() {
       const names = ['All', ...new Set(items.map(i => i.category))];
       $('chips').replaceChildren(...names.map(n =>
@@ -104,15 +115,9 @@
 
       $('menu').replaceChildren(...shown.map(i => {
         const card = el('div', '', 'card');
-        const photo = el('div', '', 'photo');
-        const img = el('img');
-        img.alt = i.name;
-        img.onerror = () => photo.textContent = '🍽️';
-        img.src = '/images/' + i.name.toLowerCase().replace(/\s+/g, '-') + '.jpeg';
-        photo.append(img);
         const foot = el('div', '', 'foot');
         foot.append(el('span', i.price + ' Tk'), btn('+ Add', () => change(i, 1)));
-        card.append(photo, el('h4', i.name), el('p', i.category), foot);
+        card.append(picture(i), el('h4', i.name), el('p', i.description || i.category), foot);
         return card;
       }));
     }

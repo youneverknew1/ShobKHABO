@@ -1,0 +1,38 @@
+# Name | Category | Price | Photo | Description
+Samosa|Starters|20|samosa.png|Crispy stuffed pastry
+Spring Rolls|Starters|120|spring-rolls.png|
+Chicken Wings|Starters|250|chicken-wings.png|
+French Fries|Starters|120|french-fries.png|
+Momos|Starters|180|momos.png|
+Fuchka|Starters|60|fuchka.png|
+Nachos|Starters|220|nachos.png|
+Garlic Bread|Starters|150|garlic-bread.png|
+Kacchi Biryani|Rice & Mains|350|kacchi-biryani.png|Mutton and rice with potato
+Chicken Biryani|Rice & Mains|220|chicken-biryani.png|
+Beef Biryani|Rice & Mains|280|beef-biryani.png|
+Fried Rice|Rice & Mains|220|fried-rice.png|
+Grilled Chicken|Rice & Mains|320|grilled-chicken.png|
+Steak|Rice & Mains|650|steak.png|
+Burger|Rice & Mains|250|burger.png|Juicy patty in a soft bun
+Pizza|Rice & Mains|450|pizza.png|Cheesy and freshly baked
+Pasta|Rice & Mains|280|pasta.png|
+Noodles|Rice & Mains|200|noodles.png|
+Naan|Breads & Sides|40|naan.png|
+Roti|Breads & Sides|15|roti.png|
+Fish Curry|Curries & Platters|250|fish-curry.png|
+Beef Curry|Curries & Platters|300|beef-curry.png|
+Dal|Curries & Platters|60|dal.png|
+Rasmalai|Desserts|80|rasmalai.png|
+Gulab Jamun|Desserts|40|gulab-jamun.png|
+Doi|Desserts|60|doi.png|
+Ice Cream|Desserts|100|ice-cream.png|
+Espresso|Hot Drinks|120|espresso.png|
+Latte|Hot Drinks|180|latte.png|
+Cappuccino|Hot Drinks|180|cappuccino.png|
+Hot Chocolate|Hot Drinks|160|hot-chocolate.png|
+Cold Coffee|Cold Drinks|160|cold-coffee.png|
+Milkshake|Cold Drinks|180|milkshake.png|
+Smoothie|Cold Drinks|200|smoothie.png|
+Fruit Juice|Traditional & Fruit|120|fruit-juice.png|
+Coke|Soft Drinks|20|coke.png|
+Water|Soft Drinks|20|water.png|
